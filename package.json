@@ -45,7 +45,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-markdown": "10.1.0",
-    "react-router": "8.4.0",
+    "react-router": "8.5.1",
     "rehype-highlight": "7.0.2",
     "rehype-katex": "7.0.1",
     "rehype-stringify": "10.0.1",
