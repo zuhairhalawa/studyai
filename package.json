@@ -54,7 +54,7 @@
     "remark-math": "6.0.0",
     "remark-parse": "11.0.0",
     "remark-rehype": "11.1.2",
-    "ts-fsrs": "5.4.2",
+    "ts-fsrs": "6.0.1",
     "unified": "11.0.5",
     "zod": "4.6.6"
   },
