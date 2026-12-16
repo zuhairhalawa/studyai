@@ -3,7 +3,10 @@ import { parsePptx } from '../src/core/pptx';
 import { describePicture, isOnlyPunctuation, listMarkers, notesAddNothing, tidySpaces } from '../src/core/pptx/describe';
 import type { ParsedDeck } from '../src/core/pptx/model';
 import { lectureToMarkdown, slideToMarkdown } from '../src/core/study/markdown';
-import { PNG_1X1, bodySp, buildPptx, para, picture, run, textBox, titleSp, type DeckSpec } from './fixtures/pptx-builder';
+import remarkGfm from 'remark-gfm';
+import remarkParse from 'remark-parse';
+import { unified } from 'unified';
+import { PNG_1X1, bodySp, buildPptx, para, picture, run, tableFrame, textBox, titleSp, type DeckSpec } from './fixtures/pptx-builder';
 
 /**
  * Regression tests for defects found by comparing a real university lecture with its extraction. Every deck here is
@@ -74,6 +77,23 @@ describe('titles', () => {
 });
 
 describe('study text and the markdown the tutor reads', () => {
+  it('keeps a table cell with a pipe or a backslash in its own column, with its text unchanged', async () => {
+    const rows = [
+      ['Pattern', 'Meaning'],
+      ['a | b', 'either'],
+      ['C:\\temp\\|x', 'a backslash, then a pipe'],
+      ['ends with \\', 'a trailing backslash'],
+    ];
+    const deck = await parse({ slides: [{ shapes: titleSp(2, 'Symbols') + tableFrame(4, rows) }] });
+    const md = slideToMarkdown(deck.slides[0]!, deck.meta.slideHeight);
+    const tree = unified().use(remarkParse).use(remarkGfm).parse(md);
+    const table = tree.children.find((n) => n.type === 'table');
+    expect(table, md).toBeDefined();
+    const text = (n: { value?: string; children?: unknown[] }): string => n.value ?? (n.children ?? []).map((c) => text(c as typeof n)).join('');
+    const parsed = (table as { children: { children: unknown[] }[] }).children.map((r) => r.children.map((c) => text(c as { children: unknown[] })));
+    expect(parsed).toEqual(rows);
+  });
+
   const lists = bodySp(2, [para('Two kinds of memory:', { bullet: 'char' }), para('stack memory', { bullet: 'num', lvl: 1 }), para('heap memory', { bullet: 'num', lvl: 1 }), para('.', { bullet: 'char' }), para([run('Stack '), run('grows   down')], { bullet: 'char' })]);
   it('numbers numbered lists, drops a stray "." bullet and collapses spacing — in both renderings', async () => {
     const deck = await parse({ slides: [{ shapes: titleSp(3, 'Memory') + lists }] });

@@ -40,6 +40,14 @@ function paragraphMd(p: Paragraph, marker: string): string {
   return p.bullet === 'none' ? body : `${'  '.repeat(p.level)}${marker} ${body}`;
 }
 
+/**
+ * The text of one table cell for a Markdown table: on one line, with backslashes escaped before the pipes. Escaping only
+ * the pipes turned a cell that holds `\|` into `\\|`, an escaped backslash followed by a column break.
+ */
+export function markdownTableCell(text: string): string {
+  return text.replace(/\s*\n\s*/g, ' ').replace(/\\/g, '\\\\').replace(/\|/g, '\\|');
+}
+
 /** The paragraphs of a shape that carry content, with their list markers (numbered lists count 1., 2., ...). */
 function shapeMarkdown(paragraphs: Paragraph[]): string {
   const rows = contentParagraphs(paragraphs);
@@ -58,7 +66,7 @@ export function slideToMarkdown(slide: SlideData, slideHeight: number): string {
         break;
       }
       case 'table': {
-        const rows = el.rows.map((r) => r.filter((c) => !c.merged).map((c) => c.text.replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|')));
+        const rows = el.rows.map((r) => r.filter((c) => !c.merged).map((c) => markdownTableCell(c.text)));
         if (rows.length === 0) break;
         const width = Math.max(...rows.map((r) => r.length));
         const pad = (r: string[]) => `| ${[...r, ...Array(width - r.length).fill('')].join(' | ')} |`;

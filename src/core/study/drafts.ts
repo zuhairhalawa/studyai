@@ -2,6 +2,7 @@ import type { LectureRow } from '../db/db';
 import type { Paragraph, SlideData, TableElement, TextRun } from '../pptx/model';
 import { orderedContentElements } from '../pptx/shapes';
 import { displayTitle } from '../pptx/topics';
+import { markdownTableCell } from './markdown';
 import { normForMatch } from './pack';
 import type { NewCard } from './store';
 
@@ -32,7 +33,7 @@ function leadingBold(p: Paragraph): { term: string; rest: string } | undefined {
 }
 
 function tableToMarkdown(t: TableElement): string {
-  const rows = t.rows.map((r) => r.filter((c) => !c.merged).map((c) => c.text.replace(/\s*\n\s*/g, ' ').replace(/\|/g, '\\|')));
+  const rows = t.rows.map((r) => r.filter((c) => !c.merged).map((c) => markdownTableCell(c.text)));
   if (rows.length < 2) return '';
   const width = Math.max(...rows.map((r) => r.length));
   const pad = (r: string[]) => `| ${[...r, ...Array(width - r.length).fill('')].join(' | ')} |`;
