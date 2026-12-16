@@ -22,8 +22,8 @@ guaranteed response time and no bounty. Please allow time for a fix before discl
 
 | Version | Supported |
 |---|---|
-| `main` (latest commit) | Yes |
-| Any earlier commit or tag (the project is pre-1.0) | No, update to `main` |
+| The latest release, and `main` (latest commit) | Yes |
+| Any earlier release, tag or commit (the project is pre-1.0) | No, update to the latest release or `main` |
 
 ## What the project guarantees
 
