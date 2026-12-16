@@ -137,7 +137,9 @@ test('the AI tutor: shows what will be sent, answers with sources, and records n
   await answer.getByRole('button', { name: 'Make a flashcard' }).click();
   await expect(page.getByText('Added as a flashcard waiting for your approval.')).toBeVisible();
   await tab(page, 'Notes').click();
-  await expect(page.getByText('What is a transition function?')).toBeVisible();
+  // The note in the notes list. (Plain text would also match the question still on the tutor page while the notes page
+  // is being shown, and three matches fail at once instead of waiting.)
+  await expect(page.getByRole('link', { name: /What is a transition function\?/ })).toBeVisible();
   await tab(page, /^Flashcards/).click();
   await expect(page.getByRole('heading', { name: /waiting for your decision/ })).toBeVisible(); // AI cards are pending until you approve them
   await tab(page, 'AI tutor').click();
