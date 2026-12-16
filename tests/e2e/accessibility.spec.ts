@@ -72,6 +72,19 @@ test('keyboard: skip link, focus is never lost, dialogs trap and restore focus',
   await expect(page.getByRole('button', { name: 'Course details' })).toBeFocused(); // focus returns to the opener
 });
 
+test('keyboard: every arrow press moves one slide, however quickly the keys come', async ({ page }) => {
+  await seed(page);
+  await page.getByRole('link', { name: 'Lecture 4 - Turing machines' }).click();
+  await expect(page.getByText('Slide 1 of 5')).toBeVisible();
+  // No waiting between presses: each one must count, even before the page shows the slide of the previous one.
+  for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight');
+  await expect(page.getByText('Slide 5 of 5')).toBeVisible();
+  await expect(page).toHaveURL(/\?slide=5$/);
+  for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowLeft']) await page.keyboard.press(key);
+  await expect(page.getByText('Slide 2 of 5')).toBeVisible();
+  await expect(page).toHaveURL(/\?slide=2$/);
+});
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`no WCAG A/AA violations on the study screens (${scheme})`, async ({ page }) => {
     const { importPack, seed: seedLecture, tab } = await import('./helpers');

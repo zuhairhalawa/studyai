@@ -81,6 +81,7 @@ Report vulnerabilities privately: see [SECURITY.md](SECURITY.md).
 ```bash
 pnpm check                  # types, Worker types, unit tests and browser tests, in order (needs Chrome)
 pnpm test                   # unit and integration tests only
+pnpm test:coverage          # the same, with a coverage report of src/ and worker/
 pnpm scan:secrets           # secret scan: working tree and full history
 pnpm build                  # production build
 pnpm notices                # regenerate THIRD-PARTY-NOTICES.md

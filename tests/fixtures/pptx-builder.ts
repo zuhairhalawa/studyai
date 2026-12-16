@@ -34,6 +34,8 @@ const GRP_HEADER =
 // ---------------------------------------------------------------------------
 
 export const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+/** For a value inside double quotes in an attribute: `esc` plus the quote itself. */
+export const escAttr = (s: string) => esc(s).replace(/"/g, '&quot;');
 
 export interface RunOpts {
   b?: boolean;
@@ -89,7 +91,7 @@ export function textBox(id: number, x: number, y: number, w: number, h: number, 
 
 export function picture(id: number, rId: string, x: number, y: number, w: number, h: number, descr = ''): string {
   return (
-    `<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="Picture ${id}" descr="${esc(descr)}"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>` +
+    `<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="Picture ${id}" descr="${escAttr(descr)}"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>` +
     `<p:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>` +
     `<p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`
   );
@@ -202,7 +204,7 @@ export interface DeckSpec {
 
 const relsXml = (items: { id: string; type: string; target: string; external?: boolean }[]) =>
   `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${items
-    .map((r) => `<Relationship Id="${r.id}" Type="${r.type.startsWith('http') ? r.type : `${REL}/${r.type}`}" Target="${esc(r.target)}"${r.external ? ' TargetMode="External"' : ''}/>`)
+    .map((r) => `<Relationship Id="${r.id}" Type="${r.type.startsWith('http') ? r.type : `${REL}/${r.type}`}" Target="${escAttr(r.target)}"${r.external ? ' TargetMode="External"' : ''}/>`)
     .join('')}</Relationships>`;
 
 function themeXml(): string {
@@ -328,7 +330,7 @@ export function buildPptx(deck: DeckSpec): Uint8Array {
 
   const sections = deck.sections
     ? `<p:extLst><p:ext uri="{521415D9-36F7-43E2-AB2F-B90AF26B5E84}"><p14:sectionLst xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main">${deck.sections
-        .map((sec, k) => `<p14:section name="${esc(sec.name)}" id="{0000000${k}-0000-0000-0000-000000000000}"><p14:sldIdLst>${sec.slides.map((n) => `<p14:sldId id="${255 + n}"/>`).join('')}</p14:sldIdLst></p14:section>`)
+        .map((sec, k) => `<p14:section name="${escAttr(sec.name)}" id="{0000000${k}-0000-0000-0000-000000000000}"><p14:sldIdLst>${sec.slides.map((n) => `<p14:sldId id="${255 + n}"/>`).join('')}</p14:sldIdLst></p14:section>`)
         .join('')}</p14:sectionLst></p:ext></p:extLst>`
     : '';
   put('ppt/presentation.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><p:presentation ${NS}><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${sldIds.join('')}</p:sldIdLst><p:sldSz cx="9144000" cy="6858000" type="screen4x3"/><p:notesSz cx="6858000" cy="9144000"/><p:defaultTextStyle><a:lvl1pPr><a:defRPr sz="1800"/></a:lvl1pPr></p:defaultTextStyle>${sections}</p:presentation>`);

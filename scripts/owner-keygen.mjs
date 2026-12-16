@@ -14,7 +14,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 
 const ownerKey = `sak_${randomBytes(32).toString('base64url')}`;
 const ownerKeyHash = createHash('sha256').update(ownerKey).digest('hex');
@@ -58,10 +58,12 @@ Server secrets (store as Cloudflare secrets; they are useless without the key ab
 `);
 
 if (process.argv.includes('--write-dev-vars')) {
-  if (existsSync('.dev.vars')) {
-    console.log('.dev.vars already exists, so it was left alone. Edit it by hand to use the values above.');
-  } else {
-    writeFileSync('.dev.vars', `# Local development secrets. Git-ignored. Never commit this file.\nALLOWED_HOSTS=localhost:8787\nOWNER_KEY_HASH=${ownerKeyHash}\nSESSION_SECRET=${sessionSecret}\n# Paste your Gemini key here yourself, only when you are ready for the first real request:\nGEMINI_API_KEY=\n`, { mode: 0o600 });
+  // 'wx' creates the file only if it does not exist, in one step, so an existing file is never overwritten.
+  try {
+    writeFileSync('.dev.vars', `# Local development secrets. Git-ignored. Never commit this file.\nALLOWED_HOSTS=localhost:8787\nOWNER_KEY_HASH=${ownerKeyHash}\nSESSION_SECRET=${sessionSecret}\n# Paste your Gemini key here yourself, only when you are ready for the first real request:\nGEMINI_API_KEY=\n`, { mode: 0o600, flag: 'wx' });
     console.log('Wrote .dev.vars (git-ignored). Add GEMINI_API_KEY yourself when you are ready.');
+  } catch (err) {
+    if (err?.code !== 'EEXIST') throw err;
+    console.log('.dev.vars already exists, so it was left alone. Edit it by hand to use the values above.');
   }
 }

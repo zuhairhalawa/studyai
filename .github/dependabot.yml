@@ -1,0 +1,33 @@
+# Dependabot version updates. Security updates are a repository setting (Settings > Advanced Security) and are not
+# configured here; the cooldown below does not delay them.
+version: 2
+updates:
+  # The pinned commit of every action in .github/workflows, with its version comment.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
+
+  # package.json and pnpm-lock.yaml. The cooldown is the same seven days as minimumReleaseAge in pnpm-workspace.yaml,
+  # so a proposed version is one that `pnpm install` would accept. Major versions arrive one at a time; the rest as one pull request.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    groups:
+      minor-and-patch:
+        patterns: ['*']
+        update-types: [minor, patch]
+    commit-message:
+      prefix: fix(deps)
+      prefix-development: chore(deps)

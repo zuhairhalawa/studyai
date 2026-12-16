@@ -232,6 +232,9 @@ test('dashboard reflects real activity and gives one reasoned next step', async 
   await page.getByRole('link', { name: /Computability/ }).first().click();
   await importPack(page);
   await page.getByRole('dialog', { name: 'Import a study pack' }).getByRole('button', { name: 'Import 5 items for review' }).click();
+  // The import is written in the background; the app opens the cards to check when it is done. Leaving the page
+  // before that (page.goto) can lose the import.
+  await expect(page).toHaveURL(/\/cards\?status=pending$/);
   await page.goto('/');
   await expect(next.getByText('Check 4 imported items in Computability')).toBeVisible();
 

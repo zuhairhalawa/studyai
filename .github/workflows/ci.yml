@@ -36,7 +36,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec tsc -b --noEmit
       - run: pnpm typecheck:worker
-      - run: pnpm test
+      # The unit and integration tests, with a coverage summary of src/ and worker/ printed below them (no threshold).
+      - run: pnpm test:coverage
       - run: pnpm scan:secrets
       - run: pnpm check:attribution
       - run: pnpm audit
