@@ -31,15 +31,26 @@ export function LecturePage() {
   const stageRef = useRef<HTMLDivElement>(null);
 
   const count = slides?.length ?? 0;
-  const current = Math.min(Math.max(1, Number(params.get('slide')) || 1), Math.max(1, count));
+  const clamp = useCallback((n: number) => Math.min(Math.max(1, n), Math.max(1, count)), [count]);
+  const current = clamp(Number(params.get('slide')) || 1);
 
   const go = useCallback(
     (n: number) => {
-      const next = Math.min(Math.max(1, n), Math.max(1, count));
-      setParams({ slide: String(next) }, { replace: true });
+      setParams({ slide: String(clamp(n)) }, { replace: true });
       setActive(undefined);
     },
-    [count, setParams],
+    [clamp, setParams],
+  );
+
+  // Moves from the slide in the address bar, not from `current`. The router gives React each new address in a
+  // transition, so `current` can still be the previous slide when the next key press or click arrives; moving from it
+  // lost that press (three quick presses of the right arrow could end on slide 2). The address itself changes at once.
+  const step = useCallback(
+    (delta: number) => {
+      const inAddress = new URLSearchParams(window.location.search).get('slide');
+      go((inAddress === null ? current : clamp(Number(inAddress) || 1)) + delta);
+    },
+    [clamp, current, go],
   );
 
   // Remember where the student stopped (dashboard "continue" card).
@@ -64,8 +75,8 @@ export function LecturePage() {
       const el = e.target as HTMLElement | null;
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT' || el.isContentEditable)) return;
       if (e.altKey || e.ctrlKey || e.metaKey) return;
-      if (e.key === 'ArrowRight' || e.key === 'PageDown') go(current + 1);
-      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(current - 1);
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') step(1);
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') step(-1);
       else if (e.key === 'Home') go(1);
       else if (e.key === 'End') go(count);
       else return;
@@ -73,7 +84,7 @@ export function LecturePage() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [current, count, go]);
+  }, [count, go, step]);
 
   const slide = slides?.[current - 1];
   const W = lecture?.meta.slideWidth ?? 9144000;
@@ -165,13 +176,13 @@ export function LecturePage() {
           <div className="mx-auto w-full max-w-[60rem] p-3 md:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
               <div className="flex items-center gap-1">
-                <IconButton label="Previous slide (left arrow)" onClick={() => go(current - 1)} disabled={current <= 1}>
+                <IconButton label="Previous slide (left arrow)" onClick={() => step(-1)} disabled={current <= 1}>
                   <ChevronLeft className="size-5" aria-hidden />
                 </IconButton>
                 <p className="min-w-28 text-center text-sm tabular-nums" aria-live="polite">
                   Slide {current} of {count}
                 </p>
-                <IconButton label="Next slide (right arrow)" onClick={() => go(current + 1)} disabled={current >= count}>
+                <IconButton label="Next slide (right arrow)" onClick={() => step(1)} disabled={current >= count}>
                   <ChevronRight className="size-5" aria-hidden />
                 </IconButton>
               </div>
