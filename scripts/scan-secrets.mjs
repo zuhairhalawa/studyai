@@ -44,7 +44,8 @@ const KEYWORDS =
 
 /** @type {{id:string, re:RegExp, value:number, heuristic?:boolean, desc:string}[]} */
 const DETECTORS = [
-  { id: 'google-api-key', re: /AIza[0-9A-Za-z_-]{35}/dg, value: 0, desc: 'Google API key' },
+  // Not inside a longer base64 run: lockfile integrity hashes (sha512-...) can hold AIza + 35 characters by chance.
+  { id: 'google-api-key', re: /(?<![A-Za-z0-9+/_-])AIza[0-9A-Za-z_-]{35}/dg, value: 0, desc: 'Google API key' },
   { id: 'anthropic-key', re: /(?<![A-Za-z0-9])sk-ant-[A-Za-z0-9_-]{20,}/dg, value: 0, desc: 'Anthropic API key' },
   { id: 'openai-key', re: /(?<![A-Za-z0-9])sk-(?:proj-[A-Za-z0-9_-]{20,}|[A-Za-z0-9]{32,})/dg, value: 0, desc: 'OpenAI-style API key' },
   { id: 'github-token', re: /gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,}/dg, value: 0, desc: 'GitHub token' },
@@ -492,6 +493,7 @@ function selfTest() {
     'const secret = process.env.SESSION_SECRET_VALUE_FROM_ENV;',
     'CLOUDFLARE_API_TOKEN=replace-me-replace-me-replace-me-replace',
     'the key ' + shortG + ' is one character short',
+    'resolution: {integrity: sha512-' + fill(20, 'Eu69QZ6Ul9') + 'AI' + 'za' + fill(35) + 'heCx3a4BKCA==}',
     'the key ' + shortO + ' is one character short',
     'a task-' + fill(40, 'aB3dE5') + ' css class is not an sk- key',
     '-----BEGIN CERTIFICATE-----',
@@ -503,6 +505,8 @@ function selfTest() {
   check('heuristic detectors skip *.example files', ids(heuristicInExample, '.dev.vars.example').length === 0);
   check('fixed-format signatures still fire in *.example files', ids(positives[0][1], '.env.example').includes('google-api-key'));
 
+  check('a key after a colon still fires', ids('key:' + 'AI' + 'za' + fill(35)).includes('google-api-key'));
+  check('a key at the start of a line still fires', ids('AI' + 'za' + fill(35) + ' # key').includes('google-api-key'));
   const sample = 'AI' + 'za' + fill(35);
   const [f] = scanLine('k=' + sample, 'a.ts');
   check('redaction keeps only 4 chars + ellipsis', f?.shown === 'AIza…');

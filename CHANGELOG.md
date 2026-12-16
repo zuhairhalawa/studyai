@@ -36,6 +36,9 @@ Longer notes: [docs/release-notes-v0.1.0.md](docs/release-notes-v0.1.0.md).
   `react-router` 8.5.1 (GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj) and `fast-xml-parser` 5.12.1 (GHSA-7cfw-w2rf-f3jc,
   GHSA-474x-hrwr-fgx4), which are in the app; `ws` 8.23 (GHSA-37g9-w4hg-h9qr) and `semver` 7.8.6
   (GHSA-rfgr-cjwv-66j6), which are only in development tools. `pnpm audit` reports no known vulnerability again.
+- `vite` 8.3.7 (GHSA-p4f5-76q4-ffq7, critical, published 2026-12-16): a development server reachable over the
+  network allowed remote code execution. Vite builds the app and serves it during development; it is not part of
+  the built app.
 
 ### Fixed
 
