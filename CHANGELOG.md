@@ -37,6 +37,14 @@ Longer notes: [docs/release-notes-v0.1.0.md](docs/release-notes-v0.1.0.md).
   GHSA-474x-hrwr-fgx4), which are in the app; `ws` 8.23 (GHSA-37g9-w4hg-h9qr) and `semver` 7.8.6
   (GHSA-rfgr-cjwv-66j6), which are only in development tools. `pnpm audit` reports no known vulnerability again.
 
+### Fixed
+
+- The slide viewer counts every arrow-key press and every click on the previous and next buttons. Presses that came
+  faster than the page was redrawn were lost: three quick presses of the right arrow could end on slide 2.
+- Markdown tables (notes from slides, drafted comparison cards, the tutor's context) keep a cell that holds `\|` in
+  one column: backslashes in cells are now escaped as well as pipes.
+- The developer scripts `owner-keygen` and `scan-secrets` no longer check a file and then use it in a separate step.
+
 ### Added
 
 - `pnpm test:coverage`, a coverage report of `src/` and `worker/` by the unit and integration tests, also printed in CI.

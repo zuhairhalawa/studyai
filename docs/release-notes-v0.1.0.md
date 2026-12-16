@@ -52,6 +52,8 @@ pnpm dev            # http://localhost:5173
 - Security: `react-router` 8.5.1 and `fast-xml-parser` 5.12.1 in the app, and `ws` 8.23 and `semver` 7.8.6 in the
   development tools, fix six advisories published between 2026-11-10 and 2026-12-15. The advisory numbers are in the
   [changelog](https://github.com/zuhairhalawa/studyai/blob/v0.1.0/CHANGELOG.md).
+- Fixed: quick arrow-key presses on the slide viewer were lost (three quick presses could end on slide 2), and a
+  Markdown table cell holding `\|` was split in two.
 - `pnpm test:coverage`, a coverage report of the unit and integration tests.
 - New project files: `CHANGELOG.md`, `CITATION.cff`, `CODE_OF_CONDUCT.md`, `docs/RELEASING.md`, a Scorecard workflow
   and Dependabot configuration.
