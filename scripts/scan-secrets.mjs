@@ -23,7 +23,7 @@
 
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, statSync } from 'node:fs';
+import { closeSync, constants, existsSync, fstatSync, openSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -292,19 +292,27 @@ async function scanWorkingTree(allowed, report) {
     const reason = forbiddenReason(rel);
     if (reason) report.forbidden.push({ where: 'tree', path: rel, reason });
     const abs = join(ROOT, rel);
-    let st;
+    // One open file for the checks and the read, so the file whose size was checked is the file that is read.
+    // O_NONBLOCK: opening a named pipe must not wait for a writer.
+    let fd;
     try {
-      st = statSync(abs);
+      fd = openSync(abs, constants.O_RDONLY | (constants.O_NONBLOCK ?? 0));
     } catch {
       stats.missing++; // tracked but deleted in the working tree
       continue;
     }
-    if (!st.isFile()) continue;
-    if (st.size > MAX_FILE_BYTES) {
-      stats.large.push(rel);
-      continue;
+    let buf;
+    try {
+      const st = fstatSync(fd);
+      if (!st.isFile()) continue;
+      if (st.size > MAX_FILE_BYTES) {
+        stats.large.push(rel);
+        continue;
+      }
+      buf = readFileSync(fd);
+    } finally {
+      closeSync(fd);
     }
-    const buf = readFileSync(abs);
     if (buf.subarray(0, 8000).includes(0)) {
       stats.binary++;
       continue;
