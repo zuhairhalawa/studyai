@@ -8,6 +8,7 @@ money by accident), and a change that widens it may be declined with thanks.
 
 * Open an issue first for anything bigger than a typo or a small bug fix, so the work is not wasted.
 * **Security problems are not issues.** Follow [SECURITY.md](SECURITY.md) and report them privately.
+* Everyone taking part follows the [code of conduct](CODE_OF_CONDUCT.md).
 * Do not include lecture slides, study packs, exports, API keys or anything personal in an issue, a pull request or a
   test. Tests use synthetic decks built by `tests/fixtures/pptx-builder.ts` (invented content only).
 
@@ -28,6 +29,10 @@ variable, for example `STUDYAI_E2E_PORT_BASE=24000 pnpm check` (it uses 24000 to
 
 ## What a good change looks like
 
+* **Tests for new behaviour.** New functionality comes with automated tests for it in the same pull request, in
+  `tests/` (unit and integration, run by `pnpm test`) or `tests/e2e/` (browser). Tests are not removed or loosened to
+  make a change pass. `pnpm test:coverage` shows what the unit and integration tests reach; there is no required
+  percentage.
 * **A test that fails without it.** Fix a defect by first writing the test that shows it, using the real failing input
   (synthetic, if the real one is private). A new rule in the exam planner or the question checks needs a test for what it
   finds and for what it must leave alone.
