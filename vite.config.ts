@@ -71,6 +71,15 @@ export default defineConfig(({ mode }) => {
       environment: 'node',
       // UI/IndexedDB tests opt in with: // @vitest-environment happy-dom
       testTimeout: 20_000,
+      // `pnpm test:coverage`: coverage of the app and the Worker by the unit and integration tests. The browser tests
+      // (`pnpm test:e2e`) are not counted. There is no required percentage.
+      coverage: {
+        provider: 'v8',
+        include: ['src/**/*.{ts,tsx}', 'worker/**/*.ts'],
+        exclude: ['**/*.test.{ts,tsx}', '**/*.d.ts'],
+        reporter: ['text-summary', 'text', 'json-summary'],
+        reportsDirectory: 'coverage',
+      },
     },
   };
 });
